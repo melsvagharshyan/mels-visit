@@ -384,7 +384,7 @@ function App() {
                     <span className="text-xs text-gray-600">3 days ago</span>
                   </div>
                   <p className="text-sm text-black leading-relaxed">
-                    Amazing content! Keep it up! 👍
+                    Потрясающий контент! Так держать! 👍
                   </p>
                   <div className="flex items-center gap-4 mt-2">
                     <button className="flex items-center gap-1">
@@ -423,7 +423,8 @@ function App() {
                     <span className="text-xs text-gray-600">5 days ago</span>
                   </div>
                   <p className="text-sm text-black leading-relaxed">
-                    This is exactly what I was looking for. Thanks for sharing!
+                    Սա հենց այն է, ինչ ես փնտրում էի։ Շնորհակալություն կիսվելու
+                    համար։
                   </p>
                   <div className="flex items-center gap-4 mt-2">
                     <button className="flex items-center gap-1">
