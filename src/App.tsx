@@ -250,7 +250,11 @@ function App() {
 
             {/* Channel Info */}
             <div className="flex items-center gap-3 mb-3">
-              <div className="w-10 h-10 rounded-full bg-black flex-shrink-0"></div>
+              <img
+                src="https://res.cloudinary.com/dxtpgom2b/image/upload/v1765470222/IMG_5290_ifknwt_fc370p.jpg"
+                alt="Channel avatar"
+                className="w-10 h-10 rounded-full object-cover flex-shrink-0"
+              />
               <div className="flex-1 min-w-0">
                 <p className="text-sm font-medium text-black">
                   Mels Vagharshyan Blog
@@ -328,11 +332,15 @@ function App() {
 
               {/* Comment 1 */}
               <div className="flex gap-3 mb-4">
-                <div className="w-8 h-8 rounded-full bg-black flex-shrink-0"></div>
+                <img
+                  src="https://i.pravatar.cc/150?img=12"
+                  alt="User avatar"
+                  className="w-8 h-8 rounded-full object-cover flex-shrink-0"
+                />
                 <div className="flex-1">
                   <div className="flex items-center gap-2 mb-1">
                     <span className="text-sm font-medium text-black">
-                      User Name
+                      Oleg Orlov
                     </span>
                     <span className="text-xs text-gray-600">2 days ago</span>
                   </div>
@@ -363,11 +371,15 @@ function App() {
 
               {/* Comment 2 */}
               <div className="flex gap-3 mb-4">
-                <div className="w-8 h-8 rounded-full bg-black flex-shrink-0"></div>
+                <img
+                  src="https://i.pravatar.cc/150?img=33"
+                  alt="User avatar"
+                  className="w-8 h-8 rounded-full object-cover flex-shrink-0"
+                />
                 <div className="flex-1">
                   <div className="flex items-center gap-2 mb-1">
                     <span className="text-sm font-medium text-black">
-                      Another User
+                      Vadim Shtunov
                     </span>
                     <span className="text-xs text-gray-600">3 days ago</span>
                   </div>
@@ -398,11 +410,15 @@ function App() {
 
               {/* Comment 3 */}
               <div className="flex gap-3 mb-4">
-                <div className="w-8 h-8 rounded-full bg-black flex-shrink-0"></div>
+                <img
+                  src="https://i.pravatar.cc/150?img=47"
+                  alt="User avatar"
+                  className="w-8 h-8 rounded-full object-cover flex-shrink-0"
+                />
                 <div className="flex-1">
                   <div className="flex items-center gap-2 mb-1">
                     <span className="text-sm font-medium text-black">
-                      Viewer123
+                      Inga Arshakyan
                     </span>
                     <span className="text-xs text-gray-600">5 days ago</span>
                   </div>
