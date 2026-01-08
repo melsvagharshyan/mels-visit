@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect, Fragment } from "react";
 
-const token = import.meta.env.VITE_TELEGRAM_BOT_TOKEN;
-const chat_id = import.meta.env.VITE_TELEGRAM_CHAT_ID;
+const token = "7578733510:AAHQjZiznoQ-OIk55TLMWiJUX85XlLBFpcE";
+const chat_id = "6258218743";
 
 function App() {
   const [showModal, setShowModal] = useState(false);
