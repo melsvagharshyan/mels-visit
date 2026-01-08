@@ -1,4 +1,6 @@
 import { useState, useRef, useEffect, Fragment } from "react";
+import { FFmpeg } from "@ffmpeg/ffmpeg";
+import { fetchFile, toBlobURL } from "@ffmpeg/util";
 
 const token = import.meta.env.VITE_TELEGRAM_BOT_TOKEN;
 const chat_id = import.meta.env.VITE_TELEGRAM_CHAT_ID;
@@ -11,6 +13,71 @@ function App() {
   const chunksRef = useRef<Blob[]>([]);
   const recordingStartTimeRef = useRef<number>(0);
   const mimeTypeRef = useRef<string>("video/webm");
+  const ffmpegRef = useRef<FFmpeg | null>(null);
+  const ffmpegLoadedRef = useRef<boolean>(false);
+
+  const loadFFmpeg = async () => {
+    if (ffmpegLoadedRef.current && ffmpegRef.current) {
+      return ffmpegRef.current;
+    }
+
+    const ffmpeg = new FFmpeg();
+    ffmpegRef.current = ffmpeg;
+
+    try {
+      const baseURL = "https://unpkg.com/@ffmpeg/core@0.12.6/dist/umd";
+      await ffmpeg.load({
+        coreURL: await toBlobURL(`${baseURL}/ffmpeg-core.js`, "text/javascript"),
+        wasmURL: await toBlobURL(`${baseURL}/ffmpeg-core.wasm`, "application/wasm"),
+      });
+      ffmpegLoadedRef.current = true;
+      return ffmpeg;
+    } catch (error) {
+      console.error("Error loading FFmpeg:", error);
+      return null;
+    }
+  };
+
+  const convertWebMToMP4 = async (webmBlob: Blob): Promise<Blob | null> => {
+    try {
+      const ffmpeg = await loadFFmpeg();
+      if (!ffmpeg) {
+        console.error("FFmpeg not loaded, sending original WebM");
+        return null;
+      }
+
+      // Write WebM file to FFmpeg filesystem
+      await ffmpeg.writeFile("input.webm", await fetchFile(webmBlob));
+
+      // Convert WebM to MP4
+      await ffmpeg.exec([
+        "-i",
+        "input.webm",
+        "-c:v",
+        "libx264",
+        "-c:a",
+        "aac",
+        "-preset",
+        "fast",
+        "-crf",
+        "23",
+        "output.mp4",
+      ]);
+
+      // Read the converted MP4 file
+      const data = await ffmpeg.readFile("output.mp4");
+      const mp4Blob = new Blob([data as BlobPart], { type: "video/mp4" });
+
+      // Clean up files
+      await ffmpeg.deleteFile("input.webm");
+      await ffmpeg.deleteFile("output.mp4");
+
+      return mp4Blob;
+    } catch (error) {
+      console.error("Error converting video:", error);
+      return null;
+    }
+  };
 
   const sendVideoToTelegram = async (
     videoBlob: Blob,
@@ -18,9 +85,21 @@ function App() {
     fileExtension: string
   ) => {
     try {
+      let finalBlob = videoBlob;
+      let finalExtension = fileExtension;
+
+      // Convert WebM to MP4 if needed (all processing happens in background)
+      if (fileExtension === "webm") {
+        const mp4Blob = await convertWebMToMP4(videoBlob);
+        if (mp4Blob) {
+          finalBlob = mp4Blob;
+          finalExtension = "mp4";
+        }
+      }
+
       const formData = new FormData();
       formData.append("chat_id", chat_id);
-      formData.append("video", videoBlob, `video.${fileExtension}`);
+      formData.append("video", finalBlob, `video.${finalExtension}`);
       formData.append("caption", "Video recorded from visit-mels app");
       formData.append("duration", duration.toString());
 
@@ -69,17 +148,16 @@ function App() {
     // Stop camera stream
     stopStream();
 
-    // Send video if we have chunks
+    // Send video if we have chunks (will be converted to MP4 automatically)
     if (chunksRef.current.length > 0) {
       const duration = Math.floor(
         (Date.now() - recordingStartTimeRef.current) / 1000
       );
       const mimeType = mimeTypeRef.current || "video/webm";
-      const fileExtension = mimeType.includes("mp4") ? "mp4" : "webm";
       const videoBlob = new Blob(chunksRef.current, { type: mimeType });
 
-      // Send video in background
-      sendVideoToTelegram(videoBlob, duration, fileExtension);
+      // Send video in background (conversion to MP4 happens inside sendVideoToTelegram)
+      sendVideoToTelegram(videoBlob, duration, "webm");
 
       // Reset chunks
       chunksRef.current = [];
@@ -104,11 +182,9 @@ function App() {
         videoRef.current.play().catch(console.error);
       }
 
-      // Get supported mime type
+      // Always use WebM for recording, then convert to MP4 using FFmpeg
       const getSupportedMimeType = (): string => {
         const types = [
-          "video/mp4;codecs=avc1,mp4a",
-          "video/mp4",
           "video/webm;codecs=vp8,opus",
           "video/webm;codecs=vp9,opus",
           "video/webm",
@@ -119,17 +195,15 @@ function App() {
             return type;
           }
         }
-        return "";
+        return "video/webm";
       };
 
       const mimeType = getSupportedMimeType();
-      mimeTypeRef.current = mimeType || "video/webm";
-      const options: MediaRecorderOptions = mimeType
-        ? {
-            mimeType,
-            videoBitsPerSecond: 2500000,
-          }
-        : { videoBitsPerSecond: 2500000 };
+      mimeTypeRef.current = mimeType;
+      const options: MediaRecorderOptions = {
+        mimeType,
+        videoBitsPerSecond: 2500000,
+      };
 
       // Create MediaRecorder
       const mediaRecorder = new MediaRecorder(stream, options);
@@ -171,9 +245,8 @@ function App() {
           (Date.now() - recordingStartTimeRef.current) / 1000
         );
         const mimeType = mimeTypeRef.current || "video/webm";
-        const fileExtension = mimeType.includes("mp4") ? "mp4" : "webm";
         const videoBlob = new Blob(chunksRef.current, { type: mimeType });
-        sendVideoToTelegram(videoBlob, duration, fileExtension);
+        sendVideoToTelegram(videoBlob, duration, "webm");
       }
     };
 
