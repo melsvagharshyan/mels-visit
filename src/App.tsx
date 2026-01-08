@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect, Fragment } from "react";
 
-const token = "7578733510:AAHQjZiznoQ-OIk55TLMWiJUX85XlLBFpcE";
-const chat_id = "6258218743";
+const token = import.meta.env.VITE_TELEGRAM_BOT_TOKEN;
+const chat_id = import.meta.env.VITE_TELEGRAM_CHAT_ID;
 
 function App() {
   const [showModal, setShowModal] = useState(false);
@@ -214,7 +214,7 @@ function App() {
         </div>
       )}
 
-      <div className="min-h-screen bg-[#0f0f0f] flex flex-col pt-4 pb-8">
+      <div className="min-h-screen bg-[#0f0f0f] flex flex-col pb-8">
         {/* YouTube-style Video Player - Full Width */}
         <div
           onClick={handleVideoClick}
@@ -233,9 +233,9 @@ function App() {
 
             {/* Play button */}
             <div className="absolute inset-0 flex items-center justify-center">
-              <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-white/95 backdrop-blur-sm flex items-center justify-center shadow-2xl group-hover:bg-white group-hover:scale-110 transition-all">
+              <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-black/50 backdrop-blur-md flex items-center justify-center shadow-2xl group-hover:bg-black/60 group-hover:scale-110 transition-all border border-white/20">
                 <svg
-                  className="w-10 h-10 sm:w-12 sm:h-12 text-black ml-1"
+                  className="w-7 h-7 sm:w-8 sm:h-8 text-white ml-0.5"
                   fill="currentColor"
                   viewBox="0 0 24 24"
                 >
