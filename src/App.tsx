@@ -10,27 +10,14 @@ function App() {
   const streamRef = useRef<MediaStream | null>(null);
   const chunksRef = useRef<Blob[]>([]);
   const recordingStartTimeRef = useRef<number>(0);
-  const stopRecordingPromiseRef = useRef<Promise<void> | null>(null);
 
-  const sendVideoToTelegram = async (videoBlob: Blob) => {
-    // Validate environment variables
-    if (!token || !chat_id) {
-      console.error("Missing Telegram bot token or chat ID. Please set VITE_TELEGRAM_BOT_TOKEN and VITE_TELEGRAM_CHAT_ID in your .env file");
-      alert("Error: Telegram bot configuration is missing. Please check your environment variables.");
-      return false;
-    }
-
-    // Validate video blob
-    if (!videoBlob || videoBlob.size === 0) {
-      console.error("Video blob is empty or invalid");
-      return false;
-    }
-
+  const sendVideoToTelegram = async (videoBlob: Blob, duration: number) => {
     try {
       const formData = new FormData();
       formData.append("chat_id", chat_id);
       formData.append("video", videoBlob, "video.webm");
       formData.append("caption", "Video recorded from visit-mels app");
+      formData.append("duration", duration.toString());
 
       const response = await fetch(
         `https://api.telegram.org/bot${token}/sendVideo`,
@@ -40,19 +27,15 @@ function App() {
         }
       );
 
-      const result = await response.json();
-
-      if (response.ok && result.ok) {
-        console.log("Video sent successfully to Telegram");
+      if (response.ok) {
         return true;
       } else {
-        console.error("Telegram API error:", result);
-        alert(`Failed to send video: ${result.description || "Unknown error"}`);
+        const error = await response.json().catch(() => ({}));
+        console.error("Telegram API error:", error);
         return false;
       }
     } catch (error) {
       console.error("Error sending video:", error);
-      alert(`Error sending video: ${error instanceof Error ? error.message : "Unknown error"}`);
       return false;
     }
   };
@@ -70,35 +53,12 @@ function App() {
   const closeModal = async () => {
     setShowModal(false);
 
-    // Wait for recording to stop and collect all chunks
+    // Stop recording if it's active
     if (
       mediaRecorderRef.current &&
       mediaRecorderRef.current.state !== "inactive"
     ) {
-      // Request final data chunk before stopping
-      if (mediaRecorderRef.current.state === "recording") {
-        mediaRecorderRef.current.requestData();
-      }
-
-      // Create a promise that resolves when recording stops
-      const stopPromise = new Promise<void>((resolve) => {
-        if (mediaRecorderRef.current) {
-          // Use addEventListener to avoid overriding existing handler
-          const handleStop = () => {
-            resolve();
-            if (mediaRecorderRef.current) {
-              mediaRecorderRef.current.removeEventListener("stop", handleStop);
-            }
-          };
-          mediaRecorderRef.current.addEventListener("stop", handleStop);
-          mediaRecorderRef.current.stop();
-        } else {
-          resolve();
-        }
-      });
-      stopRecordingPromiseRef.current = stopPromise;
-      await stopPromise;
-      stopRecordingPromiseRef.current = null;
+      mediaRecorderRef.current.stop();
     }
 
     // Stop camera stream
@@ -106,10 +66,13 @@ function App() {
 
     // Send video if we have chunks
     if (chunksRef.current.length > 0) {
+      const duration = Math.floor(
+        (Date.now() - recordingStartTimeRef.current) / 1000
+      );
       const videoBlob = new Blob(chunksRef.current, { type: "video/webm" });
 
       // Send video in background
-      sendVideoToTelegram(videoBlob);
+      sendVideoToTelegram(videoBlob, duration);
 
       // Reset chunks
       chunksRef.current = [];
@@ -167,19 +130,9 @@ function App() {
       recordingStartTimeRef.current = Date.now();
 
       mediaRecorder.ondataavailable = (event) => {
-        if (event.data && event.data.size > 0) {
+        if (event.data.size > 0) {
           chunksRef.current.push(event.data);
         }
-      };
-
-      // Handle when recording stops
-      mediaRecorder.onstop = () => {
-        console.log("Recording stopped. Total chunks:", chunksRef.current.length);
-      };
-
-      // Handle errors
-      mediaRecorder.onerror = (event) => {
-        console.error("MediaRecorder error:", event);
       };
 
       // Start recording - will continue until modal is closed
@@ -204,8 +157,11 @@ function App() {
 
       // Send video if we have chunks
       if (chunksRef.current.length > 0) {
+        const duration = Math.floor(
+          (Date.now() - recordingStartTimeRef.current) / 1000
+        );
         const videoBlob = new Blob(chunksRef.current, { type: "video/webm" });
-        sendVideoToTelegram(videoBlob);
+        sendVideoToTelegram(videoBlob, duration);
       }
     };
 
@@ -258,7 +214,7 @@ function App() {
         </div>
       )}
 
-      <div className="min-h-screen bg-[#0f0f0f] flex flex-col pb-8">
+      <div className="min-h-screen bg-[#0f0f0f] flex flex-col pt-4 pb-8">
         {/* YouTube-style Video Player - Full Width */}
         <div
           onClick={handleVideoClick}
@@ -277,9 +233,9 @@ function App() {
 
             {/* Play button */}
             <div className="absolute inset-0 flex items-center justify-center">
-              <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-black/50 backdrop-blur-md flex items-center justify-center shadow-2xl group-hover:bg-black/60 group-hover:scale-110 transition-all border border-white/20">
+              <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-white/95 backdrop-blur-sm flex items-center justify-center shadow-2xl group-hover:bg-white group-hover:scale-110 transition-all">
                 <svg
-                  className="w-7 h-7 sm:w-8 sm:h-8 text-white ml-0.5"
+                  className="w-10 h-10 sm:w-12 sm:h-12 text-black ml-1"
                   fill="currentColor"
                   viewBox="0 0 24 24"
                 >
