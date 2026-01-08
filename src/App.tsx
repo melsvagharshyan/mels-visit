@@ -204,7 +204,9 @@ function App() {
               <div className="w-12 h-12 sm:w-14 sm:h-14 border-[3px] border-gray-200 rounded-full"></div>
               <div className="absolute top-0 left-0 w-12 h-12 sm:w-14 sm:h-14 border-[3px] border-black border-t-transparent rounded-full animate-spin"></div>
             </div>
-            <p className="mt-4 text-xs sm:text-sm text-black font-medium">Recording...</p>
+            <p className="mt-4 text-xs sm:text-sm text-black font-medium">
+              Loading...
+            </p>
           </div>
 
           {/* Hidden video element for recording */}
