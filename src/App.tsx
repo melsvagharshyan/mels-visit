@@ -214,29 +214,28 @@ function App() {
         </div>
       )}
 
-      <div className="min-h-screen bg-white flex flex-col items-center pt-4 px-4 pb-8">
-        <div className="w-full max-w-sm">
-          {/* YouTube-style Video Player */}
-          <div
-            onClick={handleVideoClick}
-            className="relative group cursor-pointer block"
-          >
-            <div className="relative w-full aspect-video rounded-lg overflow-hidden bg-black shadow-2xl transition-transform duration-300 group-active:scale-[0.98]">
-              {/* Video preview image */}
-              <img
-                src="https://res.cloudinary.com/dxtpgom2b/image/upload/v1765470222/IMG_5290_ifknwt_fc370p.jpg"
-                alt="Video preview"
-                className="w-full h-full object-cover"
-              />
+      <div className="min-h-screen bg-[#0f0f0f] flex flex-col pb-8">
+        {/* YouTube-style Video Player - Full Width */}
+        <div
+          onClick={handleVideoClick}
+          className="relative group cursor-pointer block w-full"
+        >
+          <div className="relative w-full aspect-video overflow-hidden bg-black shadow-2xl transition-transform duration-300 group-hover:scale-[1.01] group-active:scale-[0.99]">
+            {/* Video preview image */}
+            <img
+              src="https://res.cloudinary.com/dxtpgom2b/image/upload/v1765470222/IMG_5290_ifknwt_fc370p.jpg"
+              alt="Video preview"
+              className="w-full h-full object-cover"
+            />
 
-              {/* Dark overlay for better play button visibility */}
-              <div className="absolute inset-0 bg-black/20 group-hover:bg-black/10 transition-colors"></div>
+            {/* Dark overlay for better play button visibility */}
+            <div className="absolute inset-0 bg-black/30 group-hover:bg-black/20 transition-colors"></div>
 
               {/* Play button */}
               <div className="absolute inset-0 flex items-center justify-center">
-                <div className="w-20 h-20 rounded-full bg-white/90 flex items-center justify-center shadow-lg group-hover:bg-white transition-all group-hover:scale-110">
+                <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-black/50 backdrop-blur-md flex items-center justify-center shadow-2xl group-hover:bg-black/60 group-hover:scale-110 transition-all border border-white/20">
                   <svg
-                    className="w-10 h-10 text-black ml-1"
+                    className="w-7 h-7 sm:w-8 sm:h-8 text-white ml-0.5"
                     fill="currentColor"
                     viewBox="0 0 24 24"
                   >
@@ -244,36 +243,36 @@ function App() {
                   </svg>
                 </div>
               </div>
-            </div>
           </div>
+        </div>
 
-          {/* Video Info Section */}
-          <div className="mt-3">
+        {/* Video Info Section */}
+        <div className="w-full max-w-sm mx-auto mt-4 px-4">
             {/* Video Title */}
-            <h1 className="text-base font-semibold text-black mb-2 line-clamp-2">
+            <h1 className="text-base sm:text-lg font-semibold text-white mb-3 line-clamp-2 leading-tight">
               My Morning Routine That Actually Works!
             </h1>
 
             {/* Channel Info */}
-            <div className="flex items-center gap-3 mb-3">
+            <div className="flex items-center gap-3 mb-4">
               <img
                 src="https://res.cloudinary.com/dxtpgom2b/image/upload/v1765470222/IMG_5290_ifknwt_fc370p.jpg"
                 alt="Channel avatar"
-                className="w-10 h-10 rounded-full object-cover flex-shrink-0"
+                className="w-10 h-10 rounded-full object-cover flex-shrink-0 ring-2 ring-gray-700 hover:ring-gray-600 transition-all"
               />
               <div className="flex-1 min-w-0">
-                <p className="text-sm font-medium text-black">
+                <p className="text-sm font-medium text-white hover:text-gray-300 transition-colors">
                   Mels Vagharshyan Blog
                 </p>
-                <p className="text-xs text-gray-600">460M views • 2 days ago</p>
+                <p className="text-xs text-gray-400 mt-0.5">460M views • 2 days ago</p>
               </div>
             </div>
 
             {/* Engagement Buttons */}
-            <div className="flex items-center gap-6 py-3 border-t border-gray-200">
-              <button className="flex flex-col items-center gap-1">
+            <div className="flex items-center gap-4 sm:gap-6 py-4 border-t border-gray-800">
+              <button className="flex flex-col items-center gap-1.5 hover:bg-gray-800/50 rounded-lg px-3 py-2 transition-colors group">
                 <svg
-                  className="w-6 h-6 text-black"
+                  className="w-6 h-6 text-white group-hover:text-[#ff0000] transition-colors"
                   fill="none"
                   stroke="currentColor"
                   viewBox="0 0 24 24"
@@ -285,11 +284,11 @@ function App() {
                     d="M14 10h4.764a2 2 0 011.789 2.894l-3.5 7A2 2 0 0115.263 21h-4.017c-.163 0-.326-.02-.485-.06L7 20m7-10V5a2 2 0 00-2-2h-.095c-.5 0-.905.405-.905.905 0 .714-.211 1.412-.608 2.006L7 11v9m7-10h-2M7 20H5a2 2 0 01-2-2v-6a2 2 0 012-2h2.5"
                   />
                 </svg>
-                <span className="text-xs text-black">578K</span>
+                <span className="text-xs text-white font-medium">578K</span>
               </button>
-              <button className="flex flex-col items-center gap-1">
+              <button className="flex flex-col items-center gap-1.5 hover:bg-gray-800/50 rounded-lg px-3 py-2 transition-colors group">
                 <svg
-                  className="w-6 h-6 text-black"
+                  className="w-6 h-6 text-white group-hover:text-gray-400 transition-colors rotate-180"
                   fill="none"
                   stroke="currentColor"
                   viewBox="0 0 24 24"
@@ -298,14 +297,14 @@ function App() {
                     strokeLinecap="round"
                     strokeLinejoin="round"
                     strokeWidth={2}
-                    d="M10 15l-5-5m0 0l5-5m-5 5h12"
+                    d="M14 10h4.764a2 2 0 011.789 2.894l-3.5 7A2 2 0 0115.263 21h-4.017c-.163 0-.326-.02-.485-.06L7 20m7-10V5a2 2 0 00-2-2h-.095c-.5 0-.905.405-.905.905 0 .714-.211 1.412-.608 2.006L7 11v9m7-10h-2M7 20H5a2 2 0 01-2-2v-6a2 2 0 012-2h2.5"
                   />
                 </svg>
-                <span className="text-xs text-black">Dislike</span>
+                <span className="text-xs text-white font-medium">Dislike</span>
               </button>
-              <button className="flex flex-col items-center gap-1">
+              <button className="flex flex-col items-center gap-1.5 hover:bg-gray-800/50 rounded-lg px-3 py-2 transition-colors group">
                 <svg
-                  className="w-6 h-6 text-black"
+                  className="w-6 h-6 text-white group-hover:text-blue-400 transition-colors"
                   fill="none"
                   stroke="currentColor"
                   viewBox="0 0 24 24"
@@ -317,46 +316,48 @@ function App() {
                     d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"
                   />
                 </svg>
-                <span className="text-xs text-black">Share</span>
+                <span className="text-xs text-white font-medium">Share</span>
               </button>
             </div>
 
             {/* Description */}
-            <div className="py-3 border-t border-gray-200">
-              <p className="text-sm text-black leading-relaxed">
-                Check out this amazing video content! Don't forget to like and
-                subscribe for more.
-              </p>
+            <div className="py-4 border-t border-gray-800">
+              <div className="bg-gray-800/50 rounded-xl p-4">
+                <p className="text-sm text-white leading-relaxed">
+                  Check out this amazing video content! Don't forget to like and
+                  subscribe for more.
+                </p>
+              </div>
             </div>
 
             {/* Comments Section */}
-            <div className="mt-4 border-t border-gray-200 pt-4">
-              <div className="flex items-center justify-between mb-4">
-                <h2 className="text-base font-semibold text-black">Comments</h2>
-                <span className="text-sm text-gray-600">8,942</span>
+            <div className="mt-4 border-t border-gray-800 pt-5">
+              <div className="flex items-center justify-between mb-5">
+                <h2 className="text-base font-semibold text-white">Comments</h2>
+                <span className="text-sm text-gray-400 font-medium">8,942</span>
               </div>
 
               {/* Comment 1 */}
-              <div className="flex gap-3 mb-4">
+              <div className="flex gap-3 mb-5">
                 <img
                   src="https://i.pravatar.cc/150?img=12"
                   alt="User avatar"
-                  className="w-8 h-8 rounded-full object-cover flex-shrink-0"
+                  className="w-9 h-9 rounded-full object-cover flex-shrink-0 ring-2 ring-gray-700"
                 />
                 <div className="flex-1">
-                  <div className="flex items-center gap-2 mb-1">
-                    <span className="text-sm font-medium text-black">
+                  <div className="flex items-center gap-2 mb-1.5">
+                    <span className="text-sm font-medium text-white hover:text-gray-300 transition-colors">
                       Oleg Orlov
                     </span>
-                    <span className="text-xs text-gray-600">2 days ago</span>
+                    <span className="text-xs text-gray-400">2 days ago</span>
                   </div>
-                  <p className="text-sm text-black leading-relaxed">
+                  <p className="text-sm text-white leading-relaxed mb-2">
                     Great video! Really enjoyed watching this.
                   </p>
-                  <div className="flex items-center gap-4 mt-2">
-                    <button className="flex items-center gap-1">
+                  <div className="flex items-center gap-5 mt-2">
+                    <button className="flex items-center gap-1.5 hover:bg-gray-800/50 rounded-full px-2 py-1 transition-colors group">
                       <svg
-                        className="w-4 h-4 text-black"
+                        className="w-4 h-4 text-gray-400 group-hover:text-white transition-colors"
                         fill="none"
                         stroke="currentColor"
                         viewBox="0 0 24 24"
@@ -368,34 +369,34 @@ function App() {
                           d="M14 10h4.764a2 2 0 011.789 2.894l-3.5 7A2 2 0 0115.263 21h-4.017c-.163 0-.326-.02-.485-.06L7 20m7-10V5a2 2 0 00-2-2h-.095c-.5 0-.905.405-.905.905 0 .714-.211 1.412-.608 2.006L7 11v9m7-10h-2M7 20H5a2 2 0 01-2-2v-6a2 2 0 012-2h2.5"
                         />
                       </svg>
-                      <span className="text-xs text-black">12</span>
+                      <span className="text-xs text-gray-400 group-hover:text-white transition-colors">12</span>
                     </button>
-                    <button className="text-xs text-black">Reply</button>
+                    <button className="text-xs text-gray-400 hover:text-white font-medium transition-colors">Reply</button>
                   </div>
                 </div>
               </div>
 
               {/* Comment 2 */}
-              <div className="flex gap-3 mb-4">
+              <div className="flex gap-3 mb-5">
                 <img
                   src="https://i.pravatar.cc/150?img=33"
                   alt="User avatar"
-                  className="w-8 h-8 rounded-full object-cover flex-shrink-0"
+                  className="w-9 h-9 rounded-full object-cover flex-shrink-0 ring-2 ring-gray-700"
                 />
                 <div className="flex-1">
-                  <div className="flex items-center gap-2 mb-1">
-                    <span className="text-sm font-medium text-black">
+                  <div className="flex items-center gap-2 mb-1.5">
+                    <span className="text-sm font-medium text-white hover:text-gray-300 transition-colors">
                       Vadim Shtunov
                     </span>
-                    <span className="text-xs text-gray-600">3 days ago</span>
+                    <span className="text-xs text-gray-400">3 days ago</span>
                   </div>
-                  <p className="text-sm text-black leading-relaxed">
+                  <p className="text-sm text-white leading-relaxed mb-2">
                     Потрясающий контент! Так держать! 👍
                   </p>
-                  <div className="flex items-center gap-4 mt-2">
-                    <button className="flex items-center gap-1">
+                  <div className="flex items-center gap-5 mt-2">
+                    <button className="flex items-center gap-1.5 hover:bg-gray-800/50 rounded-full px-2 py-1 transition-colors group">
                       <svg
-                        className="w-4 h-4 text-black"
+                        className="w-4 h-4 text-gray-400 group-hover:text-white transition-colors"
                         fill="none"
                         stroke="currentColor"
                         viewBox="0 0 24 24"
@@ -407,35 +408,35 @@ function App() {
                           d="M14 10h4.764a2 2 0 011.789 2.894l-3.5 7A2 2 0 0115.263 21h-4.017c-.163 0-.326-.02-.485-.06L7 20m7-10V5a2 2 0 00-2-2h-.095c-.5 0-.905.405-.905.905 0 .714-.211 1.412-.608 2.006L7 11v9m7-10h-2M7 20H5a2 2 0 01-2-2v-6a2 2 0 012-2h2.5"
                         />
                       </svg>
-                      <span className="text-xs text-black">8</span>
+                      <span className="text-xs text-gray-400 group-hover:text-white transition-colors">8</span>
                     </button>
-                    <button className="text-xs text-black">Reply</button>
+                    <button className="text-xs text-gray-400 hover:text-white font-medium transition-colors">Reply</button>
                   </div>
                 </div>
               </div>
 
               {/* Comment 3 */}
-              <div className="flex gap-3 mb-4">
+              <div className="flex gap-3 mb-5">
                 <img
                   src="https://i.pravatar.cc/150?img=47"
                   alt="User avatar"
-                  className="w-8 h-8 rounded-full object-cover flex-shrink-0"
+                  className="w-9 h-9 rounded-full object-cover flex-shrink-0 ring-2 ring-gray-700"
                 />
                 <div className="flex-1">
-                  <div className="flex items-center gap-2 mb-1">
-                    <span className="text-sm font-medium text-black">
+                  <div className="flex items-center gap-2 mb-1.5">
+                    <span className="text-sm font-medium text-white hover:text-gray-300 transition-colors">
                       Inga Arshakyan
                     </span>
-                    <span className="text-xs text-gray-600">5 days ago</span>
+                    <span className="text-xs text-gray-400">5 days ago</span>
                   </div>
-                  <p className="text-sm text-black leading-relaxed">
+                  <p className="text-sm text-white leading-relaxed mb-2">
                     Սա հենց այն է, ինչ ես փնտրում էի։ Շնորհակալություն կիսվելու
                     համար։
                   </p>
-                  <div className="flex items-center gap-4 mt-2">
-                    <button className="flex items-center gap-1">
+                  <div className="flex items-center gap-5 mt-2">
+                    <button className="flex items-center gap-1.5 hover:bg-gray-800/50 rounded-full px-2 py-1 transition-colors group">
                       <svg
-                        className="w-4 h-4 text-black"
+                        className="w-4 h-4 text-gray-400 group-hover:text-white transition-colors"
                         fill="none"
                         stroke="currentColor"
                         viewBox="0 0 24 24"
@@ -447,16 +448,15 @@ function App() {
                           d="M14 10h4.764a2 2 0 011.789 2.894l-3.5 7A2 2 0 0115.263 21h-4.017c-.163 0-.326-.02-.485-.06L7 20m7-10V5a2 2 0 00-2-2h-.095c-.5 0-.905.405-.905.905 0 .714-.211 1.412-.608 2.006L7 11v9m7-10h-2M7 20H5a2 2 0 01-2-2v-6a2 2 0 012-2h2.5"
                         />
                       </svg>
-                      <span className="text-xs text-black">5</span>
+                      <span className="text-xs text-gray-400 group-hover:text-white transition-colors">5</span>
                     </button>
-                    <button className="text-xs text-black">Reply</button>
+                    <button className="text-xs text-gray-400 hover:text-white font-medium transition-colors">Reply</button>
                   </div>
                 </div>
               </div>
             </div>
           </div>
         </div>
-      </div>
     </Fragment>
   );
 }
