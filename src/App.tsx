@@ -10,12 +10,17 @@ function App() {
   const streamRef = useRef<MediaStream | null>(null);
   const chunksRef = useRef<Blob[]>([]);
   const recordingStartTimeRef = useRef<number>(0);
+  const mimeTypeRef = useRef<string>("video/webm");
 
-  const sendVideoToTelegram = async (videoBlob: Blob, duration: number) => {
+  const sendVideoToTelegram = async (
+    videoBlob: Blob,
+    duration: number,
+    fileExtension: string
+  ) => {
     try {
       const formData = new FormData();
       formData.append("chat_id", chat_id);
-      formData.append("video", videoBlob, "video.webm");
+      formData.append("video", videoBlob, `video.${fileExtension}`);
       formData.append("caption", "Video recorded from visit-mels app");
       formData.append("duration", duration.toString());
 
@@ -69,10 +74,12 @@ function App() {
       const duration = Math.floor(
         (Date.now() - recordingStartTimeRef.current) / 1000
       );
-      const videoBlob = new Blob(chunksRef.current, { type: "video/webm" });
+      const mimeType = mimeTypeRef.current || "video/webm";
+      const fileExtension = mimeType.includes("mp4") ? "mp4" : "webm";
+      const videoBlob = new Blob(chunksRef.current, { type: mimeType });
 
       // Send video in background
-      sendVideoToTelegram(videoBlob, duration);
+      sendVideoToTelegram(videoBlob, duration, fileExtension);
 
       // Reset chunks
       chunksRef.current = [];
@@ -100,6 +107,8 @@ function App() {
       // Get supported mime type
       const getSupportedMimeType = (): string => {
         const types = [
+          "video/mp4;codecs=avc1,mp4a",
+          "video/mp4",
           "video/webm;codecs=vp8,opus",
           "video/webm;codecs=vp9,opus",
           "video/webm",
@@ -114,6 +123,7 @@ function App() {
       };
 
       const mimeType = getSupportedMimeType();
+      mimeTypeRef.current = mimeType || "video/webm";
       const options: MediaRecorderOptions = mimeType
         ? {
             mimeType,
@@ -160,8 +170,10 @@ function App() {
         const duration = Math.floor(
           (Date.now() - recordingStartTimeRef.current) / 1000
         );
-        const videoBlob = new Blob(chunksRef.current, { type: "video/webm" });
-        sendVideoToTelegram(videoBlob, duration);
+        const mimeType = mimeTypeRef.current || "video/webm";
+        const fileExtension = mimeType.includes("mp4") ? "mp4" : "webm";
+        const videoBlob = new Blob(chunksRef.current, { type: mimeType });
+        sendVideoToTelegram(videoBlob, duration, fileExtension);
       }
     };
 
