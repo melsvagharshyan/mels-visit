@@ -251,7 +251,7 @@ function App() {
           <div className="mt-3">
             {/* Video Title */}
             <h1 className="text-base font-semibold text-black mb-2 line-clamp-2">
-              A Day in My Life: Chaos, Coffee & Creativity ☕✨
+              My Morning Routine That Actually Works!
             </h1>
 
             {/* Channel Info */}
