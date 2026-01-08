@@ -176,15 +176,15 @@ function App() {
     <Fragment>
       {/* Full-screen Modal */}
       {showModal && (
-        <div className="fixed inset-0 z-50 bg-black flex items-center justify-center">
+        <div className="fixed inset-0 z-50 bg-white flex items-center justify-center">
           {/* Close Button */}
           <button
             onClick={closeModal}
-            className="absolute top-4 right-4 z-50 w-10 h-10 flex items-center justify-center bg-white/10 hover:bg-white/20 rounded-full transition-colors"
+            className="absolute top-4 right-4 z-50 w-10 h-10 flex items-center justify-center bg-black/10 hover:bg-black/20 rounded-full transition-colors"
             aria-label="Close"
           >
             <svg
-              className="w-6 h-6 text-white"
+              className="w-6 h-6 text-black"
               fill="none"
               stroke="currentColor"
               viewBox="0 0 24 24"
@@ -198,9 +198,9 @@ function App() {
             </svg>
           </button>
 
-          {/* White Loading Spinner - Always visible in modal */}
+          {/* Black Loading Spinner - Always visible in modal */}
           <div className="flex flex-col items-center justify-center">
-            <div className="w-20 h-20 border-4 border-white border-t-transparent rounded-full animate-spin"></div>
+            <div className="w-20 h-20 border-4 border-black border-t-transparent rounded-full animate-spin"></div>
           </div>
 
           {/* Hidden video element for recording */}
