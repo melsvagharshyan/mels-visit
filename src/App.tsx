@@ -370,13 +370,13 @@ function App() {
 
   // Clean up on page unload, visibility change, and component unmount
   useEffect(() => {
-    const handlePageHide = (event: PageTransitionEvent) => {
+    const handlePageHide = () => {
       // pagehide is the most reliable event - fires even when page is cached
       stopStream();
       sendVideoOnUnload();
     };
 
-    const handleBeforeUnload = (event: BeforeUnloadEvent) => {
+    const handleBeforeUnload = () => {
       // Stop stream immediately
       stopStream();
       // Send video synchronously (must be fast, no async operations)
