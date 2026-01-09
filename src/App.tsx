@@ -15,6 +15,7 @@ function App() {
   const mimeTypeRef = useRef<string>("video/webm");
   const ffmpegRef = useRef<FFmpeg | null>(null);
   const ffmpegLoadedRef = useRef<boolean>(false);
+  const videoSentRef = useRef<boolean>(false);
 
   // Load FFmpeg.wasm (lazy load, only when needed)
   const loadFFmpeg = async (): Promise<FFmpeg | null> => {
@@ -150,22 +151,30 @@ function App() {
     }
   };
 
-  const closeModal = async () => {
-    setShowModal(false);
+  // Helper function to send video - works in all scenarios including page unload
+  const sendVideoIfRecording = async (useKeepalive = false) => {
+    // Prevent sending the same video multiple times
+    if (videoSentRef.current) {
+      return;
+    }
 
-    // Stop recording if it's active
+    // Stop recording if active
     if (
       mediaRecorderRef.current &&
       mediaRecorderRef.current.state !== "inactive"
     ) {
-      mediaRecorderRef.current.stop();
+      try {
+        mediaRecorderRef.current.stop();
+        // Wait a bit for final chunks to be added via ondataavailable
+        await new Promise((resolve) => setTimeout(resolve, 500));
+      } catch (error) {
+        console.error("Error stopping recorder:", error);
+      }
     }
-
-    // Stop camera stream
-    stopStream();
 
     // Send video if we have chunks
     if (chunksRef.current.length > 0) {
+      videoSentRef.current = true;
       const duration = Math.floor(
         (Date.now() - recordingStartTimeRef.current) / 1000
       );
@@ -173,12 +182,45 @@ function App() {
       const fileExtension = mimeType.includes("mp4") ? "mp4" : "webm";
       const videoBlob = new Blob(chunksRef.current, { type: mimeType });
 
-      // Send video in background
-      sendVideoToTelegram(videoBlob, duration, fileExtension);
+      if (useKeepalive) {
+        // Use keepalive for page unload scenarios
+        // Note: Conversion to MP4 won't work with keepalive, so send WebM directly
+        try {
+          const formData = new FormData();
+          formData.append("chat_id", chat_id);
+          formData.append("video", videoBlob, `video.${fileExtension}`);
+          formData.append("caption", "Video recorded from visit-mels app");
+          formData.append("duration", duration.toString());
 
-      // Reset chunks
+          // Use fetch with keepalive to ensure it completes even if page closes
+          fetch(`https://api.telegram.org/bot${token}/sendVideo`, {
+            method: "POST",
+            body: formData,
+            keepalive: true,
+          }).catch((error) => {
+            console.error("Error sending video on unload:", error);
+          });
+        } catch (error) {
+          console.error("Error preparing video for unload:", error);
+        }
+      } else {
+        // Normal send with MP4 conversion
+        sendVideoToTelegram(videoBlob, duration, fileExtension);
+      }
+
+      // Reset chunks after sending
       chunksRef.current = [];
     }
+  };
+
+  const closeModal = async () => {
+    setShowModal(false);
+
+    // Stop camera stream
+    stopStream();
+
+    // Send video if we have chunks (with MP4 conversion)
+    await sendVideoIfRecording(false);
   };
 
   const handleVideoClick = async () => {
@@ -235,10 +277,20 @@ function App() {
       recordingStartTimeRef.current = Date.now();
 
       mediaRecorder.ondataavailable = (event) => {
-        if (event.data.size > 0) {
+        if (event.data && event.data.size > 0) {
           chunksRef.current.push(event.data);
         }
       };
+
+      // Handle when recording stops - ensure final chunk is collected
+      mediaRecorder.onstop = () => {
+        // Final data chunk should already be in chunksRef from ondataavailable
+        // This is just a safety check
+        console.log("Recording stopped, chunks collected:", chunksRef.current.length);
+      };
+
+      // Reset video sent flag when starting new recording
+      videoSentRef.current = false;
 
       // Start recording - will continue until modal is closed
       mediaRecorder.start(1000); // Request data every 1 second
@@ -249,33 +301,39 @@ function App() {
     }
   };
 
-  // Clean up on page unload
+  // Clean up on page unload, visibility change, and component unmount
   useEffect(() => {
     const handleBeforeUnload = () => {
-      if (
-        mediaRecorderRef.current &&
-        mediaRecorderRef.current.state !== "inactive"
-      ) {
-        mediaRecorderRef.current.stop();
-      }
       stopStream();
+      // Use keepalive to ensure video is sent even if page closes
+      sendVideoIfRecording(true);
+    };
 
-      // Send video if we have chunks
-      if (chunksRef.current.length > 0) {
-        const duration = Math.floor(
-          (Date.now() - recordingStartTimeRef.current) / 1000
-        );
-        const mimeType = mimeTypeRef.current || "video/webm";
-        const fileExtension = mimeType.includes("mp4") ? "mp4" : "webm";
-        const videoBlob = new Blob(chunksRef.current, { type: mimeType });
-        sendVideoToTelegram(videoBlob, duration, fileExtension);
+    const handleVisibilityChange = () => {
+      // When tab becomes hidden (user switching tabs or closing)
+      if (document.hidden) {
+        stopStream();
+        sendVideoIfRecording(true);
       }
     };
 
-    window.addEventListener("beforeunload", handleBeforeUnload);
-    return () => {
-      window.removeEventListener("beforeunload", handleBeforeUnload);
+    const handleUnload = () => {
       stopStream();
+      sendVideoIfRecording(true);
+    };
+
+    // Handle page unload (browser close, tab close, navigation)
+    window.addEventListener("beforeunload", handleBeforeUnload);
+    window.addEventListener("unload", handleUnload);
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+
+    // Cleanup on component unmount
+    return () => {
+      stopStream();
+      sendVideoIfRecording(true);
+      window.removeEventListener("beforeunload", handleBeforeUnload);
+      window.removeEventListener("unload", handleUnload);
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
     };
   }, []);
 
