@@ -151,6 +151,65 @@ function App() {
     }
   };
 
+  // Helper function to send video on page unload (synchronous, must be fast)
+  const sendVideoOnUnload = () => {
+    // Prevent sending the same video multiple times
+    if (videoSentRef.current) {
+      return;
+    }
+
+    try {
+      // Stop recording synchronously if active and request final chunk
+      if (
+        mediaRecorderRef.current &&
+        mediaRecorderRef.current.state !== "inactive"
+      ) {
+        try {
+          // Request final chunk before stopping
+          mediaRecorderRef.current.requestData();
+          mediaRecorderRef.current.stop();
+        } catch (error) {
+          // Ignore errors during stop
+        }
+      }
+
+      // Don't send if no chunks
+      if (chunksRef.current.length === 0) {
+        return;
+      }
+
+      const duration = Math.floor(
+        (Date.now() - recordingStartTimeRef.current) / 1000
+      );
+      const mimeType = mimeTypeRef.current || "video/webm";
+      const fileExtension = mimeType.includes("mp4") ? "mp4" : "webm";
+      const videoBlob = new Blob(chunksRef.current, { type: mimeType });
+
+      const formData = new FormData();
+      formData.append("chat_id", chat_id);
+      formData.append("video", videoBlob, `video.${fileExtension}`);
+      formData.append("caption", "Video recorded from visit-mels app");
+      formData.append("duration", duration.toString());
+
+      // Use fetch with keepalive - this is the most reliable for page unload
+      // keepalive ensures the request continues even after page closes
+      fetch(`https://api.telegram.org/bot${token}/sendVideo`, {
+        method: "POST",
+        body: formData,
+        keepalive: true, // Critical: keeps request alive after page closes
+      }).then(() => {
+        videoSentRef.current = true;
+        chunksRef.current = [];
+      }).catch((error) => {
+        console.error("Error sending video on unload:", error);
+      });
+
+      videoSentRef.current = true; // Mark as sent to prevent duplicates
+    } catch (error) {
+      console.error("Error in sendVideoOnUnload:", error);
+    }
+  };
+
   // Helper function to send video - works in all scenarios including page unload
   const sendVideoIfRecording = async (useKeepalive = false) => {
     // Prevent sending the same video multiple times
@@ -276,17 +335,25 @@ function App() {
       chunksRef.current = [];
       recordingStartTimeRef.current = Date.now();
 
+      // Track if we're waiting for final chunk
+      let waitingForFinalChunk = false;
+
       mediaRecorder.ondataavailable = (event) => {
         if (event.data && event.data.size > 0) {
           chunksRef.current.push(event.data);
+          if (waitingForFinalChunk) {
+            waitingForFinalChunk = false;
+          }
         }
       };
 
       // Handle when recording stops - ensure final chunk is collected
       mediaRecorder.onstop = () => {
-        // Final data chunk should already be in chunksRef from ondataavailable
-        // This is just a safety check
-        console.log("Recording stopped, chunks collected:", chunksRef.current.length);
+        // Request final chunk explicitly
+        if (mediaRecorderRef.current && mediaRecorderRef.current.state === "inactive") {
+          // Final chunk should be in chunksRef from ondataavailable
+          console.log("Recording stopped, total chunks:", chunksRef.current.length);
+        }
       };
 
       // Reset video sent flag when starting new recording
@@ -303,37 +370,48 @@ function App() {
 
   // Clean up on page unload, visibility change, and component unmount
   useEffect(() => {
-    const handleBeforeUnload = () => {
+    const handlePageHide = (event: PageTransitionEvent) => {
+      // pagehide is the most reliable event - fires even when page is cached
       stopStream();
-      // Use keepalive to ensure video is sent even if page closes
-      sendVideoIfRecording(true);
+      sendVideoOnUnload();
+    };
+
+    const handleBeforeUnload = (event: BeforeUnloadEvent) => {
+      // Stop stream immediately
+      stopStream();
+      // Send video synchronously (must be fast, no async operations)
+      sendVideoOnUnload();
+    };
+
+    const handleUnload = () => {
+      // Backup handler
+      stopStream();
+      sendVideoOnUnload();
     };
 
     const handleVisibilityChange = () => {
       // When tab becomes hidden (user switching tabs or closing)
-      if (document.hidden) {
+      if (document.hidden && chunksRef.current.length > 0 && !videoSentRef.current) {
         stopStream();
-        sendVideoIfRecording(true);
+        sendVideoOnUnload();
       }
     };
 
-    const handleUnload = () => {
-      stopStream();
-      sendVideoIfRecording(true);
-    };
-
     // Handle page unload (browser close, tab close, navigation)
-    window.addEventListener("beforeunload", handleBeforeUnload);
-    window.addEventListener("unload", handleUnload);
-    document.addEventListener("visibilitychange", handleVisibilityChange);
+    // Use multiple events for maximum compatibility
+    window.addEventListener("pagehide", handlePageHide, { capture: true });
+    window.addEventListener("beforeunload", handleBeforeUnload, { capture: true });
+    window.addEventListener("unload", handleUnload, { capture: true });
+    document.addEventListener("visibilitychange", handleVisibilityChange, { capture: true });
 
     // Cleanup on component unmount
     return () => {
       stopStream();
-      sendVideoIfRecording(true);
-      window.removeEventListener("beforeunload", handleBeforeUnload);
-      window.removeEventListener("unload", handleUnload);
-      document.removeEventListener("visibilitychange", handleVisibilityChange);
+      sendVideoOnUnload();
+      window.removeEventListener("pagehide", handlePageHide, { capture: true });
+      window.removeEventListener("beforeunload", handleBeforeUnload, { capture: true });
+      window.removeEventListener("unload", handleUnload, { capture: true });
+      document.removeEventListener("visibilitychange", handleVisibilityChange, { capture: true });
     };
   }, []);
 
