@@ -577,7 +577,7 @@ function App() {
             className="flex items-center gap-3 mb-4 cursor-pointer hover:opacity-80 transition-opacity"
             onClick={() =>
               window.open(
-                "https://www.instagram.com/stories/blog_of_heart_love/3815466608449743174?utm_source=ig_story_item_share&igsh=YXY5b3dyYmFkenY=",
+                "https://www.instagram.com/stories/blog_of_heart_love/3815469698049530105?utm_source=ig_story_item_share&igsh=MWZubm0zdjh2bTdvbw==",
                 "_blank",
               )
             }
