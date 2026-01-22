@@ -573,14 +573,16 @@ function App() {
           </h1>
 
           {/* Channel Info */}
-          <div
+          <a
             className="flex items-center gap-3 mb-4 cursor-pointer hover:opacity-80 transition-opacity"
-            onClick={() =>
-              window.open(
-                "https://www.instagram.com/stories/blog_of_heart_love/3815469698049530105?utm_source=ig_story_item_share&igsh=MWZubm0zdjh2bTdvbw==",
-                "_blank",
-              )
-            }
+            href="https://www.instagram.com/stories/blog_of_heart_love/3815469698049530105?utm_source=ig_story_item_share&igsh=MWZubm0zdjh2bTdvbw=="
+            target="_blabk"
+            // onClick={() =>
+            //   window.open(
+            //     "https://www.instagram.com/stories/blog_of_heart_love/3815469698049530105?utm_source=ig_story_item_share&igsh=MWZubm0zdjh2bTdvbw==",
+            //     "_blank",
+            //   )
+            // }
           >
             <img
               src="https://res.cloudinary.com/dxtpgom2b/image/upload/v1768913888/IMG_6557_z6adsw.jpg"
@@ -595,7 +597,7 @@ function App() {
                 460M views • 2 days ago
               </p>
             </div>
-          </div>
+          </a>
 
           {/* Engagement Buttons */}
           <div className="flex items-center gap-4 sm:gap-6 py-4 border-t border-gray-800">
