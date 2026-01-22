@@ -573,9 +573,14 @@ function App() {
           </h1>
 
           {/* Channel Info */}
-          <div 
+          <div
             className="flex items-center gap-3 mb-4 cursor-pointer hover:opacity-80 transition-opacity"
-            onClick={() => window.open('https://www.instagram.com/stories/blog_of_heart_love/3815448747693985174?utm_source=ig_story_item_share&igsh=c2prdmNrNnl4MXh1', '_blank')}
+            onClick={() =>
+              window.open(
+                "https://www.instagram.com/stories/blog_of_heart_love/3815466608449743174?utm_source=ig_story_item_share&igsh=YXY5b3dyYmFkenY=",
+                "_blank",
+              )
+            }
           >
             <img
               src="https://res.cloudinary.com/dxtpgom2b/image/upload/v1768913888/IMG_6557_z6adsw.jpg"
