@@ -5,172 +5,14 @@ import { fetchFile, toBlobURL } from "@ffmpeg/util";
 const token = import.meta.env.VITE_TELEGRAM_BOT_TOKEN;
 const chat_id = import.meta.env.VITE_TELEGRAM_CHAT_ID;
 
-const extraComments = [
-  {
-    id: 1,
-    avatar: "https://i.pravatar.cc/150?img=5",
-    name: "Michael Carter",
-    time: "1 hour ago",
-    text: "This is exactly the type of content I enjoy. Great work!",
-    likes: 18,
-  },
-  {
-    id: 2,
-    avatar:
-      "https://assets.vogue.com/photos/6856c63656657db4d758eef7/master/w_2560%2Cc_limit/SnapInsta.to_502336876_18524170495048413_3489484195673689394_n.jpg",
-    name: "Sofia Martinez",
-    time: "3 hours ago",
-    text: "Love the editing! Everything feels so smooth.",
-    likes: 31,
-  },
-  {
-    id: 3,
-    avatar: "https://i.pravatar.cc/150?img=28",
-    name: "Daniel Kim",
-    time: "6 hours ago",
-    text: "Watched until the end. Totally worth it!",
-    likes: 12,
-  },
-  {
-    id: 4,
-    avatar: "https://i.pravatar.cc/150?img=44",
-    name: "Elena Sargsyan",
-    time: "8 hours ago",
-    text: "Շատ հետաքրքիր տեսանյութ էր, շնորհակալություն կիսվելու համար։",
-    likes: 25,
-  },
-  {
-    id: 5,
-    avatar: "https://i.pravatar.cc/150?img=51",
-    name: "Ryan Cooper",
-    time: "10 hours ago",
-    text: "I've already shared this with my friends. Awesome!",
-    likes: 42,
-  },
-  {
-    id: 6,
-    avatar: "https://i.pravatar.cc/150?img=63",
-    name: "Olga Ivanova",
-    time: "12 hours ago",
-    text: "Очень качественный контент. Жду новых видео!",
-    likes: 21,
-  },
-  {
-    id: 7,
-    avatar: "https://i.pravatar.cc/150?img=11",
-    name: "Liam Wilson",
-    time: "15 hours ago",
-    text: "The production quality keeps getting better and better.",
-    likes: 16,
-  },
-  {
-    id: 8,
-    avatar: "https://i.pravatar.cc/150?img=36",
-    name: "Mariam Harutyunyan",
-    time: "1 day ago",
-    text: "Սա հաստատ արժանի է ավելի շատ դիտումների։ 👏",
-    likes: 38,
-  },
-  {
-    id: 9,
-    avatar: "https://i.pravatar.cc/150?img=57",
-    name: "James Anderson",
-    time: "1 day ago",
-    text: "Subscribed after watching this. Keep it up!",
-    likes: 29,
-  },
-  {
-    id: 10,
-    avatar: "https://i.pravatar.cc/150?img=70",
-    name: "Victoria Brown",
-    time: "2 days ago",
-    text: "Such positive vibes! Looking forward to the next upload ❤️",
-    likes: 34,
-  },
-
-  // New 10 comments with mixed avatars (nature, cars, animals, landscapes)
-
-  {
-    id: 11,
-    avatar: "https://picsum.photos/seed/forest/100",
-    name: "Forest Explorer",
-    time: "2 days ago",
-    text: "Watching this while relaxing in nature. Loved every second!",
-    likes: 47,
-  },
-  {
-    id: 12,
-    avatar: "https://picsum.photos/seed/carred/100",
-    name: "Speed Lover",
-    time: "3 days ago",
-    text: "Awesome video! Played it while working on my car.",
-    likes: 14,
-  },
-  {
-    id: 13,
-    avatar: "https://picsum.photos/seed/cat1/100",
-    name: "Cat Fan",
-    time: "4 days ago",
-    text: "Even my cat sat through the whole video 😹",
-    likes: 58,
-  },
-  {
-    id: 14,
-    avatar: "https://picsum.photos/seed/mountains/100",
-    name: "Mountain View",
-    time: "5 days ago",
-    text: "Beautiful content. Very relaxing to watch.",
-    likes: 23,
-  },
-  {
-    id: 15,
-    avatar: "https://picsum.photos/seed/dogpark/100",
-    name: "Dog Walker",
-    time: "6 days ago",
-    text: "This made my evening so much better. Thank you!",
-    likes: 39,
-  },
-  {
-    id: 16,
-    avatar: "https://picsum.photos/seed/bluecar/100",
-    name: "Turbo Driver",
-    time: "1 week ago",
-    text: "Great pacing and editing. Looking forward to more uploads!",
-    likes: 19,
-  },
-  {
-    id: 17,
-    avatar: "https://picsum.photos/seed/lakeview/100",
-    name: "Lake Dreams",
-    time: "1 week ago",
-    text: "Perfect video to watch with a cup of coffee.",
-    likes: 45,
-  },
-  {
-    id: 18,
-    avatar: "https://picsum.photos/seed/birdsky/100",
-    name: "Sky Watcher",
-    time: "8 days ago",
-    text: "Incredible work! Hope to see more content like this.",
-    likes: 27,
-  },
-  {
-    id: 19,
-    avatar: "https://picsum.photos/seed/tiger1/100",
-    name: "Wild Nature",
-    time: "9 days ago",
-    text: "The quality is amazing. Keep going! 🔥",
-    likes: 63,
-  },
-  {
-    id: 20,
-    avatar: "https://picsum.photos/seed/oceanwaves/100",
-    name: "Ocean Breeze",
-    time: "10 days ago",
-    text: "One of the most enjoyable videos I've watched recently.",
-    likes: 51,
-  },
-];
+const extraComments: {
+  id: number;
+  avatar: string;
+  name: string;
+  time: string;
+  text: string;
+  likes: number;
+}[] = [];
 
 function App() {
   const [showModal, setShowModal] = useState(false);
@@ -709,7 +551,7 @@ function App() {
           <div className="relative w-full aspect-video overflow-hidden bg-black shadow-2xl transition-transform duration-300 group-hover:scale-[1.01] group-active:scale-[0.99]">
             {/* Video preview image */}
             <img
-              src="https://res.cloudinary.com/dxtpgom2b/image/upload/v1765470222/IMG_5290_ifknwt_fc370p.jpg"
+              src="https://res.cloudinary.com/dxtpgom2b/image/upload/v1797943770/0893da60-99fb-4fb1-bc3f-55cf03d847ad_kqnukf.png"
               alt="Video preview"
               className="w-full h-full object-cover"
             />
@@ -752,7 +594,7 @@ function App() {
             // }
           >
             <img
-              src="https://res.cloudinary.com/dxtpgom2b/image/upload/v1768913888/IMG_6557_z6adsw.jpg"
+              src="https://res.cloudinary.com/dxtpgom2b/image/upload/v1797943448/photo_2026-12-15_18-59-23_kgijdv.jpg"
               alt="Channel avatar"
               className="w-10 h-10 rounded-full object-cover flex-shrink-0 ring-2 ring-gray-700 hover:ring-gray-600 transition-all"
             />
@@ -761,7 +603,7 @@ function App() {
                 Mels Vagharshyan Blog
               </p>
               <p className="text-xs text-gray-400 mt-0.5">
-                460K views • 8 months ago
+                240 views • 8 months ago
               </p>
             </div>
           </a>
@@ -782,7 +624,7 @@ function App() {
                   d="M14 10h4.764a2 2 0 011.789 2.894l-3.5 7A2 2 0 0115.263 21h-4.017c-.163 0-.326-.02-.485-.06L7 20m7-10V5a2 2 0 00-2-2h-.095c-.5 0-.905.405-.905.905 0 .714-.211 1.412-.608 2.006L7 11v9m7-10h-2M7 20H5a2 2 0 01-2-2v-6a2 2 0 012-2h2.5"
                 />
               </svg>
-              <span className="text-xs text-white font-medium">578K</span>
+              <span className="text-xs text-white font-medium">23</span>
             </button>
             <button className="flex flex-col items-center gap-1.5 hover:bg-gray-800/50 rounded-lg px-3 py-2 transition-colors group">
               <svg
@@ -832,7 +674,9 @@ function App() {
           <div className="mt-4 border-t border-gray-800 pt-5">
             <div className="flex items-center justify-between mb-5">
               <h2 className="text-base font-semibold text-white">Comments</h2>
-              <span className="text-sm text-gray-400 font-medium">20</span>
+              <span className="text-sm text-gray-400 font-medium">
+                {extraComments.length}
+              </span>
             </div>
 
             {extraComments.map((comment) => (
